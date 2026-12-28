@@ -1,0 +1,22 @@
+[Unit]
+Description=AE Pulse hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/ae-pulse/hub/pulse-hub
+Environment=PULSE_TOKEN_FILE=%d/token HOME=/tmp
+LoadCredential=token:/etc/ae-pulse/token
+DynamicUser=yes
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AE Pulse: watch your server live, from inside the kernel</title>
+<meta name="description" content="Every connection of a Linux server, seen from inside the kernel and shown live as a breathing 3D cell.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#04070c">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="labels" aria-hidden="true"></div></div>
+<header>
+  <a class="brand" href="https://github.com/Asem-Ebrahim"><img src="mark.svg" alt="AE" width="50" height="22"><span>Pulse</span></a>
+  <div class="tools"><span id="status" class="waiting">Connecting</span><button id="pause" type="button">Pause</button><a href="https://github.com/Asem-Ebrahim/ae-pulse">Source code</a></div>
+</header>
+<main>
+  <section class="now">
+    <h1 id="headline">Connecting</h1>
+    <p id="alarm" class="unseen" role="status"></p>
+    <dl>
+      <div><dt>Server</dt><dd id="names"></dd></div>
+      <div><dt>Open now</dt><dd id="open">0</dd></div>
+      <div><dt>Typical visit</dt><dd id="wait"></dd></div>
+      <div><dt>Processor</dt><dd id="cpu">0%</dd></div>
+      <div><dt>Memory</dt><dd id="mem">0%</dd></div>
+    </dl>
+    <p id="about" hidden>A made-up shop on a test machine. The connections and the kernel events are real. At second 26 its database stops for 6 seconds.</p>
+    <p id="lost" class="bad"></p>
+  </section>
+  <aside>
+    <section>
+      <h2>Programs</h2>
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Open</th><th scope="col">Per second</th><th scope="col">Sent</th></tr></thead>
+        <tbody id="programs"></tbody>
+      </table>
+    </section>
+    <section>
+      <h2>What happened</h2>
+      <p id="no-news" class="soft">Nothing unusual so far.</p>
+      <ul id="news"></ul>
+    </section>
+    <section>
+      <h2 id="span"></h2>
+      <canvas id="chart" role="img" aria-label="New connections in each second"></canvas>
+      <p class="legend"><span class="good">New connections</span><span class="failed">Failed</span></p>
+      <p id="peak" class="soft"></p>
+    </section>
+  </aside>
+</main>
+<p class="key"><span class="in">Visitor</span><span class="out">Inside the server</span><span class="hot">Failed or sent again</span></p>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

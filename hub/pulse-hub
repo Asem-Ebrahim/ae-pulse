@@ -1,0 +1,7 @@
+#!/bin/sh
+# Starts the hub in the foreground. Settings are described in the README.
+here=$(cd "$(dirname "$0")" && pwd)
+# A crash dump would contain everything the hub knows.
+export ERL_CRASH_DUMP=/dev/null ERL_CRASH_DUMP_BYTES=0
+exec erl -noinput -noshell +Bd -kernel logger_level notice \
+    -pa "$here/build/pulse/ebin" -eval 'pulse_app:main().'

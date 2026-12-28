@@ -1,0 +1,8 @@
+node_modules
+dist
+build
+*.o
+vmlinux.h
+pulse.skel.h
+agent/pulse-agent
+knock/knock

@@ -1,0 +1,77 @@
+@font-face { font-family: Archivo; src: url(archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { --ground: #04070c; --panel: #08111a; --line: #1b2c38; --text: #e6f1f2; --soft: #97adb5; --life: #45e0c2; --in: #86a5ff; --red: #ff7468; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--ground); }
+body { font: 400 15px/1.5 Archivo, sans-serif; color: var(--text); min-height: 100vh; }
+::selection { background: #1d8f7b; color: #fff; }
+:focus-visible { outline: 2px solid var(--life); outline-offset: 3px; }
+a { color: inherit; text-underline-offset: 4px; }
+ul { list-style: none; padding: 0; }
+[hidden] { display: none !important; }
+.soft { color: var(--soft); font-size: 14px; }
+.bad { color: var(--red) !important; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.stage { position: fixed; inset: 0; overflow: hidden; }
+.flat .stage, .flat .key { display: none; }
+#scene { width: 100%; height: 100%; display: block; cursor: grab; }
+#labels { position: absolute; inset: 0; pointer-events: none; }
+.label { position: absolute; left: 0; top: 0; text-align: center; line-height: 1.2; white-space: nowrap; padding: 3px 8px; border-radius: 6px; background: #04070cb8; }
+.label b { display: block; font-weight: 680; font-size: 15px; }
+.label span { font-size: 13px; color: #b9ccd1; font-variant-numeric: tabular-nums; }
+
+header { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 24px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; font-stretch: 112%; font-size: 19px; }
+.tools { display: flex; align-items: center; gap: 18px; font-size: 14px; color: var(--soft); }
+.tools a:hover, .tools button:hover { color: var(--text); }
+button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+#status { font-weight: 600; }
+#status::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 8px; }
+#status.live { color: var(--life); }
+#status.recording { color: #ffc46b; }
+#status.lost { color: var(--red); }
+
+.now { position: relative; z-index: 2; }
+h1 { font-size: clamp(2rem, 3.1vw, 3rem); line-height: 1.04; font-weight: 700; font-stretch: 110%; letter-spacing: -.025em; max-width: 11em; text-wrap: balance; font-variant-numeric: tabular-nums; }
+h2 { font-size: 16px; font-weight: 660; margin-bottom: 8px; }
+dl { display: flex; flex-wrap: wrap; gap: 12px 26px; margin-top: 18px; }
+dt { font-size: 13.5px; color: var(--soft); }
+dd { margin: 0; font-size: 17px; font-weight: 640; font-variant-numeric: tabular-nums; }
+#about { margin-top: 16px; max-width: 38ch; color: var(--soft); font-size: 14px; }
+
+aside { position: relative; z-index: 2; display: grid; gap: 26px; align-content: start; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 5px 0 5px 10px; font-weight: 400; }
+th:first-child { text-align: left; padding-left: 0; }
+tbody th { font-weight: 600; overflow-wrap: anywhere; }
+thead th { color: var(--soft); font-size: 13px; }
+tbody tr { border-top: 1px solid var(--line); }
+tr.bad th { color: var(--red); }
+#news { min-height: 9.5em; }
+#news li { display: flex; justify-content: space-between; gap: 14px; padding: 3px 0; font-size: 14.5px; }
+#news time { color: var(--soft); font-size: 13px; white-space: nowrap; }
+#chart { width: 100%; height: 76px; display: block; }
+.legend, .key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13.5px; color: var(--soft); }
+.legend { margin-top: 8px; }
+.legend span::before, .key span::before { content: ''; display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; background: #2bbfa3; }
+.legend .failed::before, .key .hot::before { background: var(--red); }
+.key .in::before { background: var(--in); }
+
+@media (min-width: 1001px) {
+  body { height: 100vh; overflow: hidden; }
+  main { position: fixed; inset: 68px 24px 24px; display: flex; justify-content: space-between; pointer-events: none; }
+  .now { max-width: 380px; }
+  aside { width: 340px; background: #08111ae0; border: 1px solid var(--line); border-radius: 14px; padding: 20px; max-height: 100%; overflow-y: auto; pointer-events: auto; align-self: start; }
+  .key { position: fixed; left: 24px; bottom: 22px; z-index: 2; }
+}
+@media (max-width: 1000px) {
+  .stage { position: relative; height: 62vh; margin-top: -64px; }
+  header { padding: 14px 16px; flex-wrap: wrap; }
+  .tools { gap: 12px; }
+  .tools a { display: none; }
+  body { display: flex; flex-direction: column; }
+  header { order: 0; } .stage { order: 1; } .key { order: 2; padding: 10px 16px; } main { order: 3; }
+  main { padding: 10px 16px 32px; display: grid; gap: 30px; }
+  h1 { min-height: 2.1em; }
+  button { min-height: 40px; }
+}

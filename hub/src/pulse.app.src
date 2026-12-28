@@ -1,0 +1,6 @@
+{application, pulse,
+ [{description, "Receives what happens on servers and shows it live"},
+  {vsn, "0.1.0"},
+  {registered, [pulse_sup, pulse_state, pulse_agent_sup, pulse_viewer_sup, pulse_agents, pulse_http]},
+  {applications, [kernel, stdlib, crypto]},
+  {mod, {pulse_app, []}}]}.

@@ -1,0 +1,75 @@
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm libbpf-dev libelf-dev zlib1g-dev nasm linux-tools-common linux-tools-generic "linux-tools-$(uname -r)"
+      - run: make -C knock test
+      - run: make -C agent
+      - name: See a real connection
+        run: |
+          python3 -m http.server 8123 --bind 127.0.0.1 &
+          sleep 1
+          sudo timeout -s INT 6 agent/pulse-agent --print > events.txt &
+          sleep 3
+          curl -s -o /dev/null http://127.0.0.1:8123/
+          wait %2 || true
+          grep '"t":"close".*"proc":"python3","port":8123' events.txt
+      - run: mkdir out && cp agent/pulse-agent knock/knock out/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: linux-x64, path: out }
+
+  hub:
+    runs-on: ubuntu-latest
+    container: erlang:27
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: make -C hub test
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: npm ci && npm run check && npm test && npm run build
+        working-directory: web
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: web/dist }
+
+  publish:
+    needs: [server, hub, site]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    runs-on: ubuntu-latest
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  release:
+    needs: [server, hub, site]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions: { contents: write }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: linux-x64 }
+      - run: sha256sum pulse-agent knock > checksums.txt && gh release create "$GITHUB_REF_NAME" pulse-agent knock checksums.txt --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
