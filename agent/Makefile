@@ -9,7 +9,7 @@ pulse.skel.h: pulse.bpf.o
 	$(BPFTOOL) gen skeleton $< name pulse_bpf > $@
 
 pulse.bpf.o: pulse.bpf.c pulse.h vmlinux.h
-	clang -O2 -g -Wall -Werror -target bpf -D__TARGET_ARCH_$(ARCH) -c $< -o $@
+	clang -O2 -g -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -target bpf -D__TARGET_ARCH_$(ARCH) -c $< -o $@
 	llvm-strip -g $@
 
 # Describes the structures of the running kernel. The program adapts itself to others.
