@@ -1,12 +1,12 @@
 # AE Pulse
 
-Watch a Linux server live, from inside its kernel. A small program in the kernel sees every connection, a hub passes it on, and the page shows the server as a living cell: visitors arrive as threads of light, programs talk to each other across its skin, and trouble turns it red.
+I wanted to look at a server and see it breathing, not read another chart. A small program inside the Linux kernel sees every connection, a hub passes it on, and the page draws the server as a living cell. Visitors come in as threads of light, programs talk to each other across its skin, and when something goes wrong it turns red.
 
 **Open the demo:** https://asem-ebrahim.github.io/ae-pulse/
 
 ![The cell during a rush, and while its database is gone](docs/pulse.png)
 
-The demo is a recording of a made-up shop on a test machine. The connections and kernel events in it are real.
+The demo is a recording. The shop in it is made up and runs on a test machine, but the connections and kernel events are real.
 
 ## Four parts
 
@@ -17,11 +17,11 @@ The demo is a recording of a made-up shop on a test machine. The connections and
 | `knock` | x86-64 Assembly | Asks a service whether it is healthy. One file of about 9 kB that needs no libraries, not even a shell |
 | `web` | GLSL, TypeScript | Draws the cell and every thread on the graphics card |
 
-[DECISIONS.md](DECISIONS.md) explains why.
+[DECISIONS.md](DECISIONS.md) has the reasons behind how I built it.
 
 ## Start it
 
-You need Linux 5.8 or newer with BTF, which current versions of Ubuntu, Debian and Fedora have.
+You need Linux 5.8 or newer with BTF. Current Ubuntu, Debian and Fedora all have it.
 
 ```
 sudo apt install clang llvm libbpf-dev libelf-dev zlib1g-dev bpftool erlang-base erlang-crypto nasm make gcc
@@ -48,7 +48,7 @@ knock/knock 4870 /health
 - **The page has no login.** The hub answers only on this machine. To see it from elsewhere, use a tunnel: `ssh -L 4870:localhost:4870 my-server`
 - **The agent does not encrypt.** To send events from another server, use a tunnel or a private network such as WireGuard
 - **Half of every address is hidden** before it leaves the server. `--full-addresses` changes that
-- **Contents are never read.** The agent sees that a connection exists, how long it takes and how large it is. It reports the names of started programs without their arguments, because those often contain passwords
+- **It never reads what's inside.** The agent sees that a connection exists, how long it takes and how big it is. It reports the names of started programs but not their arguments, because people put passwords in there
 - **The agent gives up root** as soon as the kernel part is loaded
 
 ## Settings of the hub
@@ -63,11 +63,11 @@ knock/knock 4870 /health
 
 ## Limits
 
-- Connections that were open before the agent started do not appear
+- Connections that were already open before the agent started won't show up
 - Only TCP. HTTP/3 and DNS mostly use UDP
-- The page shows now and the last minute. It keeps no history and sends no alerts
+- You see now and the last minute. It keeps no history and sends no alerts
 - `knock` is for x86-64 only and speaks HTTP without encryption
-- Tested on kernel 6.18 in Ubuntu 26.04
+- I've tested it on kernel 6.18 in Ubuntu 26.04
 
 ## Tests
 
